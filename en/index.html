@@ -5,22 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Free Video to Animated WebP & GIF Converter (No Watermark) | videogif</title>
   <meta name="description" content="Convert MP4, MOV, WebM, Pinterest, and Facebook Reels videos to Animated WebP or GIF in seconds. 100% free, in-browser, no watermark, preserves full vertical 9:16 height for AFFiNE & Notion.">
-  <meta name="keywords" content="video to gif, video to animated webp, mp4 to webp, mp4 to gif no watermark, free gif converter, vertical video to gif affine, notion animated webp">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-
   <link rel="canonical" href="https://videogif.vercel.app/en">
-  <link rel="alternate" hreflang="tr" href="https://videogif.vercel.app/">
-  <link rel="alternate" hreflang="en" href="https://videogif.vercel.app/en">
-  <link rel="alternate" hreflang="x-default" href="https://videogif.vercel.app/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
-
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:site_name" content="videogif">
-  <meta property="og:title" content="Free Video to Animated WebP & GIF Converter | videogif">
-  <meta property="og:description" content="Drop. Make it WebP or GIF. Zero upload wait, no watermark, 90% smaller animated files for AFFiNE & Notion.">
-  <meta property="og:url" content="https://videogif.vercel.app/en">
 </head>
 <body>
   <header class="bar">
@@ -88,7 +75,7 @@
       <div class="box" id="box">
         <input class="sr" type="file" id="file-input" accept="video/mp4,video/webm,video/quicktime,video/*,.mp4,.webm,.mov,.mkv,.m4v">
 
-        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Drop video file here or click to browse">
+        <div class="dropzone" id="dropzone" role="button" tabindex="0">
           <div class="drop-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22">
               <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L8 8m4-4l4 4M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"></path>
@@ -99,32 +86,86 @@
         </div>
 
         <div class="loaded-card" id="loaded-card" hidden>
-          <div class="loaded-thumb-wrap">
-            <video id="preview-video" muted loop playsinline></video>
-          </div>
-          <div class="loaded-info">
-            <span class="loaded-name" id="loaded-name">video.mp4</span>
-            <div class="loaded-badges">
-              <span class="badge" id="badge-res">1080×1920 · Vertical</span>
-              <span class="badge" id="badge-size">12.4 MB</span>
-              <span class="badge ok" id="badge-affine">✓ Vertical Lock</span>
+          <div class="loaded-head">
+            <div class="loaded-meta">
+              <span class="loaded-name" id="loaded-name">video.mp4</span>
+              <div class="loaded-badges">
+                <span class="badge" id="badge-res">720×1280 · Vertical</span>
+                <span class="badge" id="badge-size">6.40 MB</span>
+                <span class="badge ok" id="badge-affine">✓ Vertical Lock</span>
+              </div>
             </div>
-            <div class="trim-row">
-              <span>Trim (s):</span>
-              <input type="number" id="trim-start" min="0" step="0.5" value="0" aria-label="Start time">
-              <span>–</span>
-              <input type="number" id="trim-end" min="0.5" step="0.5" value="6" aria-label="End time">
+            <div class="head-actions">
+              <button type="button" class="icon-btn" id="play-toggle-btn" aria-label="Play / Pause">
+                <svg id="icon-pause" viewBox="0 0 16 16" width="14" height="14">
+                  <path fill="currentColor" d="M4.5 3h2.2v10H4.5zM9.3 3h2.2v10H9.3z"></path>
+                </svg>
+                <svg id="icon-play" viewBox="0 0 16 16" width="14" height="14" hidden>
+                  <path fill="currentColor" d="M4.5 2.8l8.5 5.2-8.5 5.2z"></path>
+                </svg>
+              </button>
+              <button type="button" class="remove-btn" id="remove-btn" aria-label="Remove video">
+                <svg viewBox="0 0 16 16" width="15" height="15">
+                  <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 4l8 8m0-8l-8 8"></path>
+                </svg>
+              </button>
             </div>
           </div>
-          <button type="button" class="remove-btn" id="remove-btn" aria-label="Remove video">
-            <svg viewBox="0 0 16 16" width="15" height="15">
-              <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 4l8 8m0-8l-8 8"></path>
-            </svg>
-          </button>
+
+          <div class="video-monitor" id="video-monitor">
+            <video id="preview-video" muted playsinline></video>
+            <div class="monitor-play-badge">
+              <span>
+                <svg viewBox="0 0 16 16" width="18" height="18">
+                  <path fill="currentColor" d="M5 3l8 5-8 5z"></path>
+                </svg>
+              </span>
+            </div>
+            <div class="monitor-time-pill" id="monitor-time-pill">00:00.0</div>
+          </div>
+
+          <div class="trimmer-box">
+            <div class="trimmer-top">
+              <div class="trimmer-times">
+                <b id="trim-start-label">0.0s</b>
+                <span>→</span>
+                <b id="trim-end-label">6.0s</b>
+                <span class="trim-duration-pill" id="trim-dur-label">✂ 6.0s</span>
+              </div>
+              <div class="trim-presets">
+                <button type="button" class="trim-preset-btn" data-dur="3">3s</button>
+                <button type="button" class="trim-preset-btn active" data-dur="6">6s</button>
+                <button type="button" class="trim-preset-btn" data-dur="10">10s</button>
+                <button type="button" class="trim-preset-btn" data-dur="all">Full</button>
+              </div>
+            </div>
+
+            <div class="filmstrip-wrap" id="filmstrip-wrap">
+              <div class="filmstrip-stage" id="filmstrip-stage">
+                <div class="filmstrip-thumbs" id="filmstrip-thumbs"></div>
+                <div class="trim-mask left" id="trim-mask-left" style="width: 0%;"></div>
+                <div class="trim-mask right" id="trim-mask-right" style="width: 0%;"></div>
+
+                <div class="trim-window" id="trim-window" style="left: 0%; right: 0%;">
+                  <div class="trim-handle left" id="trim-handle-left" role="slider" aria-label="Trim start">
+                    <span class="trim-tooltip" id="tooltip-left">0.0s</span>
+                  </div>
+                  <span class="trim-tooltip" id="tooltip-window">0.0 – 6.0s</span>
+                  <div class="trim-handle right" id="trim-handle-right" role="slider" aria-label="Trim end">
+                    <span class="trim-tooltip" id="tooltip-right">6.0s</span>
+                  </div>
+                </div>
+
+                <div class="trim-playhead" id="trim-playhead" style="left: 0%;"></div>
+              </div>
+            </div>
+
+            <p class="trimmer-hint">Drag the yellow handles to trim live frames, or drag the middle frame to slide your clip.</p>
+          </div>
         </div>
 
         <div class="url-row">
-          <input type="url" id="url-input" placeholder="Paste Pinterest, Facebook Reel, or direct .mp4 URL..." aria-label="Video URL">
+          <input type="url" id="url-input" placeholder="Paste Pinterest, Facebook Reel, Shorts, or .mp4 URL...">
           <button type="button" class="url-btn" id="url-btn">Fetch URL</button>
         </div>
 
@@ -134,82 +175,9 @@
         </div>
       </div>
 
-      <div class="pro" id="pro" hidden>
-        <div class="row">
-          <span class="row-label">Output Format<small>WebP is up to 90% smaller than GIF</small></span>
-          <div class="seg small" id="seg-format" role="radiogroup" aria-label="Format">
-            <button type="button" role="radio" data-v="webp" aria-checked="true">WebP</button>
-            <button type="button" role="radio" data-v="gif" aria-checked="false">GIF</button>
-            <i class="thumb" style="--w: calc((100% - 4px) / 2); --x: 0%;"></i>
-          </div>
-        </div>
-
-        <div class="row">
-          <span class="row-label">Resolution</span>
-          <div class="seg small" id="seg-size" role="radiogroup" aria-label="Resolution">
-            <button type="button" role="radio" data-v="360" aria-checked="false">360p</button>
-            <button type="button" role="radio" data-v="480" aria-checked="true">480p</button>
-            <button type="button" role="radio" data-v="720" aria-checked="false">720p</button>
-            <button type="button" role="radio" data-v="orig" aria-checked="false">Full</button>
-            <i class="thumb" style="--w: calc((100% - 4px) / 4); --x: 100%;"></i>
-          </div>
-        </div>
-
-        <div class="row">
-          <span class="row-label">Frame Rate (FPS)</span>
-          <div class="seg small" id="seg-fps" role="radiogroup" aria-label="FPS">
-            <button type="button" role="radio" data-v="10" aria-checked="false">10</button>
-            <button type="button" role="radio" data-v="15" aria-checked="true">15</button>
-            <button type="button" role="radio" data-v="24" aria-checked="false">24</button>
-            <i class="thumb" style="--w: calc((100% - 4px) / 3); --x: 100%;"></i>
-          </div>
-        </div>
-
-        <div class="row">
-          <span class="row-label">Aspect Ratio</span>
-          <div class="shapes" id="aspect" role="radiogroup" aria-label="Aspect Ratio">
-            <button type="button" role="radio" data-v="orig" aria-checked="true" aria-label="Original"><i class="sorig"></i><b>Full</b></button>
-            <button type="button" role="radio" data-v="9:16" aria-checked="false" aria-label="Vertical 9:16"><i class="s916"></i><b>9:16</b></button>
-            <button type="button" role="radio" data-v="1:1" aria-checked="false" aria-label="Square 1:1"><i class="s11"></i><b>1:1</b></button>
-            <button type="button" role="radio" data-v="16:9" aria-checked="false" aria-label="Landscape 16:9"><i class="s169"></i><b>16:9</b></button>
-          </div>
-        </div>
-
-        <label class="row" for="affine-lock">
-          <span class="row-label">AFFiNE & Notion Vertical Lock<small>Prevents vertical videos from being cropped horizontally</small></span>
-          <input class="switch" type="checkbox" id="affine-lock" checked>
-        </label>
-      </div>
+      <div class="pro" id="pro" hidden></div>
     </form>
-
-    <section class="support" aria-label="Violentmonkey Script">
-      <a class="gh-card" href="/videotogif.user.js" target="_blank" rel="noopener">
-        <span class="gh-top">
-          <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true">
-            <path fill="currentColor" d="M9.6.6a.6.6 0 0 1 .38.72L8.86 6h3.94a.6.6 0 0 1 .46.98l-6.4 8.4a.6.6 0 0 1-1.06-.5L6.94 10H3a.6.6 0 0 1-.47-.97L8.93.82A.6.6 0 0 1 9.6.6Z"></path>
-          </svg>
-          <span class="gh-name">Violentmonkey / Tampermonkey · <b>videotogif.user.js</b></span>
-        </span>
-        <strong>One-click button for Pinterest, Facebook & Shorts</strong>
-        <span class="gh-p">Adds a floating "⚡ Make GIF / WebP" pill onto Pinterest, Facebook Reels, and YouTube Shorts pages.</span>
-        <span class="gh-stats">
-          <span class="chip">Install Userscript →</span>
-        </span>
-      </a>
-    </section>
   </main>
-
-  <footer>
-    <nav class="more" aria-label="Language & Tools">
-      <ul>
-        <li><a href="/" hreflang="tr" lang="tr">Türkçe</a></li>
-        <li><a href="/video-to-webp">Video to Animated WebP</a></li>
-        <li><a href="/video-to-gif">Video to GIF</a></li>
-        <li><a href="/videotogif.user.js">Violentmonkey Script</a></li>
-      </ul>
-    </nav>
-    <p>100% free and private. All video frames are processed locally inside your browser.</p>
-  </footer>
 
   <script type="module" src="/app.js"></script>
 </body>

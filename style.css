@@ -482,35 +482,26 @@ main {
   transform: scale(0.97);
 }
 
-/* Loaded Video Preview Card inside .box */
+/* ============================================================
+   iPHONE PHOTOS FILMSTRIP VIDEO TRIMMER (.loaded-card)
+   ============================================================ */
 .loaded-card {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  padding: 12px;
-  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 20px;
   background: var(--fill);
 }
 
-.loaded-thumb-wrap {
-  position: relative;
-  width: 84px;
-  height: 112px;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #0b0b0c;
-  display: grid;
-  place-items: center;
+.loaded-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.loaded-thumb-wrap video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.loaded-info {
+.loaded-meta {
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -518,7 +509,7 @@ main {
 }
 
 .loaded-name {
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
   overflow: hidden;
@@ -551,27 +542,14 @@ main {
   border-color: color-mix(in srgb, var(--ok) 35%, var(--line));
 }
 
-.trim-row {
+.head-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-  font-size: 12.5px;
-  color: var(--ink-2);
+  gap: 6px;
+  flex: 0 0 auto;
 }
 
-.trim-row input[type="number"] {
-  width: 58px;
-  height: 28px;
-  padding: 0 6px;
-  border-radius: 8px;
-  border: .5px solid var(--line);
-  background: var(--surface);
-  text-align: center;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
+.icon-btn,
 .remove-btn {
   width: 34px;
   height: 34px;
@@ -580,16 +558,360 @@ main {
   border: .5px solid var(--line);
   display: grid;
   place-items: center;
+  color: var(--ink);
+  transition: color 0.15s, transform 0.12s, background 0.15s;
+}
+
+.icon-btn:hover {
+  background: var(--fill-2);
+}
+
+.remove-btn {
   color: var(--ink-2);
-  transition: color 0.15s, transform 0.12s;
 }
 
 .remove-btn:hover {
   color: var(--bad);
 }
 
+.icon-btn:active,
 .remove-btn:active {
+  transform: scale(0.94);
+}
+
+/* Large Crisp Video Preview Monitor */
+.video-monitor {
+  position: relative;
+  width: 100%;
+  height: 290px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0b0b0c;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.video-monitor video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.monitor-time-pill {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(11, 11, 12, 0.76);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  border: .5px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.monitor-play-badge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  transition: opacity 0.18s;
+  pointer-events: none;
+}
+
+.video-monitor.paused .monitor-play-badge {
+  opacity: 1;
+}
+
+.monitor-play-badge span {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0b0b0c;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Trimmer Controls Header */
+.trimmer-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: .5px solid var(--line);
+}
+
+.trimmer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.trimmer-times {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.trimmer-times b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.trim-duration-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--warn) 16%, var(--surface));
+  color: #b45309;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-color-scheme: dark) {
+  .trim-duration-pill {
+    color: #fbbf24;
+  }
+}
+
+.trim-presets {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.trim-preset-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+
+.trim-preset-btn:hover {
+  background: var(--fill-2);
+  color: var(--ink);
+}
+
+.trim-preset-btn.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.trim-preset-btn:active {
   transform: scale(0.95);
+}
+
+/* iPhone Filmstrip Track */
+.filmstrip-wrap {
+  position: relative;
+  height: 58px;
+  padding: 0 14px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.filmstrip-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  background: #141416;
+}
+
+.filmstrip-thumbs {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-radius: 10px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.filmstrip-thumbs canvas,
+.filmstrip-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Dimmed regions outside selection */
+.trim-mask {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(11, 11, 12, 0.68);
+  backdrop-filter: grayscale(65%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.trim-mask.left {
+  left: 0;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+.trim-mask.right {
+  right: 0;
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+/* iPhone Yellow/Amber Selection Frame */
+.trim-window {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  border-top: 3.5px solid var(--warn);
+  border-bottom: 3.5px solid var(--warn);
+  cursor: grab;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+.trim-window:active {
+  cursor: grabbing;
+}
+
+/* Left & Right Tactile Handles */
+.trim-handle {
+  position: absolute;
+  top: -3.5px;
+  bottom: -3.5px;
+  width: 18px;
+  background: var(--warn);
+  display: grid;
+  place-items: center;
+  cursor: ew-resize;
+  z-index: 6;
+  transition: filter 0.15s;
+}
+
+.trim-handle:hover,
+.trim-handle.dragging {
+  filter: brightness(1.06);
+}
+
+/* Expanded invisible touch hit area (40px wide) */
+.trim-handle::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: -12px;
+  right: -12px;
+}
+
+/* Grip capsule inside handle */
+.trim-handle::after {
+  content: "";
+  width: 3.5px;
+  height: 20px;
+  border-radius: 99px;
+  background: #0b0b0c;
+  opacity: 0.75;
+}
+
+.trim-handle.left {
+  left: -14px;
+  border-top-left-radius: 9px;
+  border-bottom-left-radius: 9px;
+}
+
+.trim-handle.right {
+  right: -14px;
+  border-top-right-radius: 9px;
+  border-bottom-right-radius: 9px;
+}
+
+/* Live Floating Time Tooltip while dragging handle */
+.trim-tooltip {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.92);
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s, transform 0.14s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.trim-handle.dragging .trim-tooltip,
+.trim-window.dragging .trim-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* Live White Playhead Needle */
+.trim-playhead {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #ffffff;
+  border-radius: 99px;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.65);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.trim-playhead::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.trimmer-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-3);
+  text-align: center;
 }
 
 /* Box Footer (.box-foot) — freeimage.dev exact */
