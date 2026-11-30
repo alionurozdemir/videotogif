@@ -23,11 +23,23 @@ export default async function handler(req, res) {
   }
 
   try {
+    const host = parsed.hostname.toLowerCase();
+    let referer = `${parsed.protocol}//${parsed.hostname}/`;
+    if (host.includes('fbcdn.net') || host.includes('facebook.com')) {
+      referer = 'https://www.facebook.com/';
+    } else if (host.includes('pinimg.com') || host.includes('pinterest.com')) {
+      referer = 'https://www.pinterest.com/';
+    } else if (host.includes('googlevideo.com') || host.includes('youtube.com')) {
+      referer = 'https://www.youtube.com/';
+    }
+
     const upstream = await fetch(targetUrl, {
       redirect: 'follow',
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-        'Referer': `${parsed.protocol}//${parsed.hostname}/`
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept': '*/*',
+        'Referer': referer
       }
     });
 
