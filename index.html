@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Videoyu GIF ve Hareketli WebP’ye Çevirme (Ücretsiz & Filigransız) | videogif</title>
-  <meta name="description" content="MP4, MOV, Pinterest, Facebook Reels ve YouTube Shorts videolarını saniyeler içinde ücretsiz, reklamsız ve filigransız olarak Hareketli WebP veya GIF formatına çevirin. AFFiNE ve Notion için dikey (9:16) tam boy korumalı.">
-  <meta name="keywords" content="videoyu gife çevirme, video gif yapma, videoyu webp yapma, hareketli webp dönüştürücü, mp4 to gif türkçe, ücretsiz gif yapma, filigransız gif oluşturucu, pinterest video gif yapma, facebook video gif çevirme, affine dikey video yükleme">
+  <meta name="description" content="MP4, MOV, WebM, Pinterest, Facebook Reels ve YouTube Shorts videolarını saniyeler içinde ücretsiz, reklamsız ve filigransız olarak Hareketli WebP veya GIF formatına çevirin.">
+  <meta name="keywords" content="videoyu gife çevirme, video gif yapma, videoyu webp yapma, hareketli webp dönüştürücü, mp4 to gif türkçe, ücretsiz gif yapma, filigransız gif oluşturucu, pinterest video gif yapma, facebook video gif çevirme">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="author" content="Ali Onur Özdemir">
   <meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)">
@@ -21,12 +21,12 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="tr_TR">
   <meta property="og:site_name" content="videogif">
-  <meta property="og:title" content="Videoyu GIF ve Hareketli WebP’ye Çevirme — Ücretsiz & Filigransız">
-  <meta property="og:description" content="Bırak. WebP veya GIF olsun. Videoları sunucuya yüklemeden, tarayıcı içinde saniyeler içinde dönüştürün. AFFiNE dikey tam boy uyumlu.">
+  <meta property="og:title" content="Videoyu GIF veya WebP’ye Çevir — Ücretsiz & Filigransız">
+  <meta property="og:description" content="Videoları sunucuya yüklemeden, tarayıcı içinde saniyeler içinde Hareketli WebP veya GIF formatına çevirin. Kırpma yok, filigran yok.">
   <meta property="og:url" content="https://videogif.vercel.app/">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Videoyu GIF ve Hareketli WebP’ye Çevirme | videogif">
+  <meta name="twitter:title" content="Videoyu GIF veya WebP’ye Çevir | videogif">
   <meta name="twitter:description" content="Ücretsiz, üyelik gerektirmeyen, filigransız online Video -> Hareketli WebP ve GIF dönüştürücü.">
 
   <script type="application/ld+json">
@@ -63,23 +63,18 @@
   </header>
 
   <main>
-    <nav class="kind" aria-label="Çıktı formatı seçimi">
-      <button type="button" data-kind-format="webp" aria-current="page">Hareketli WebP</button>
-      <button type="button" data-kind-format="gif">GIF Dönüştürücü</button>
-    </nav>
-
     <section class="hero" id="hero">
-      <h1 class="eyebrow" id="eyebrow">Ücretsiz online video GIF ve hareketli WebP dönüştürücü</h1>
-      <p class="headline" id="headline">Bırak.<br>WebP olsun.</p>
+      <h1 class="eyebrow" id="eyebrow">Ücretsiz online video dönüştürücü</h1>
+      <p class="headline" id="headline">Videoyu GIF veya WebP’ye çevir.</p>
       <ul class="perks" aria-label="Özellikler">
         <li>Tamamen ücretsiz</li>
         <li>Üyelik yok</li>
         <li>Filigran yok</li>
-        <li>Dikey tam boy (AFFiNE uyumlu)</li>
+        <li>Dikey &amp; yatay tam boy</li>
       </ul>
     </section>
 
-    <!-- Dönüştürme Sahnesi ve Sonuç Ekranı -->
+    <!-- Dönüştürme Sahnesi ve Çift Format İndirme Ekranı -->
     <section class="stage" id="stage" hidden aria-live="polite">
       <div class="frame" id="frame">
         <img id="result" alt="Dönüştürülen hareketli görsel" hidden>
@@ -91,27 +86,36 @@
       </div>
 
       <div class="actions" id="actions" hidden>
-        <a class="btn primary" id="download" download="video-affine.webp">
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 2.5v8m0 0l-3.2-3.2M8 10.5l3.2-3.2M2.8 13.2h10.4"></path>
-          </svg>
-          <span>Tam Boy İndir</span>
-        </a>
-        <button class="btn" id="copy-btn" type="button">AFFiNE İçin Kopyala</button>
-        <button class="btn" id="again" type="button">Yeni Video</button>
-      </div>
+        <div class="download-grid">
+          <a class="btn primary dl-btn" id="download-webp" download="video.webp">
+            <span class="dl-main">
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 2.5v8m0 0l-3.2-3.2M8 10.5l3.2-3.2M2.8 13.2h10.4"></path>
+              </svg>
+              <span>WebP Olarak İndir</span>
+            </span>
+            <span class="dl-size" id="size-webp">—</span>
+          </a>
 
-      <p class="meta" id="meta" hidden></p>
+          <a class="btn dl-btn" id="download-gif" download="video.gif">
+            <span class="dl-main">
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 2.5v8m0 0l-3.2-3.2M8 10.5l3.2-3.2M2.8 13.2h10.4"></path>
+              </svg>
+              <span>GIF Olarak İndir</span>
+            </span>
+            <span class="dl-size" id="size-gif">—</span>
+          </a>
+        </div>
+
+        <div class="actions-sub">
+          <p class="meta" id="meta" hidden></p>
+          <button class="btn-link" id="again" type="button">Yeni Video</button>
+        </div>
+      </div>
     </section>
 
     <div class="notice" id="notice" hidden></div>
-
-    <!-- Tek Tıkla AFFiNE Dikey Test Şeridi (.daily) -->
-    <button class="daily" id="daily" type="button">
-      <span class="daily-k">AFFiNE Dikey Mod</span>
-      <span class="daily-t">9:16 dikey videoyu yatay kesmeden 10 kat küçük WebP olarak hemen dene</span>
-      <span class="daily-go" aria-hidden="true">→</span>
-    </button>
 
     <!-- Ana Çalışma Kartı (.composer) -->
     <form class="composer" id="form" autocomplete="off">
@@ -143,7 +147,7 @@
               <div class="loaded-badges">
                 <span class="badge" id="badge-res">720×1280 · Dikey</span>
                 <span class="badge" id="badge-size">6.40 MB</span>
-                <span class="badge ok" id="badge-affine">✓ Dikey Koruma</span>
+                <span class="badge ok" id="badge-ratio">✓ Orijinal Oran</span>
               </div>
             </div>
             <div class="head-actions">
@@ -224,22 +228,13 @@
         </div>
 
         <div class="box-foot">
-          <span class="count" id="count">Çıktı: Hareketli WebP · 480p · 15 FPS</span>
-          <button class="go" id="go" type="submit" disabled>WebP Oluştur</button>
+          <span class="count" id="count">Çıktı: WebP + GIF · 480p · 15 FPS</span>
+          <button class="go" id="go" type="submit" disabled>Dönüştür</button>
         </div>
       </div>
 
       <!-- Pro Ayarlar Paneli (.pro) -->
       <div class="pro" id="pro" hidden>
-        <div class="row">
-          <span class="row-label">Çıktı Formatı<small>WebP, GIF'ten 10 kat daha az yer kaplar</small></span>
-          <div class="seg small" id="seg-format" role="radiogroup" aria-label="Format">
-            <button type="button" role="radio" data-v="webp" aria-checked="true">WebP</button>
-            <button type="button" role="radio" data-v="gif" aria-checked="false">GIF</button>
-            <i class="thumb" style="--w: calc((100% - 4px) / 2); --x: 0%;"></i>
-          </div>
-        </div>
-
         <div class="row">
           <span class="row-label">Çözünürlük</span>
           <div class="seg small" id="seg-size" role="radiogroup" aria-label="Çözünürlük">
@@ -271,9 +266,9 @@
           </div>
         </div>
 
-        <label class="row" for="affine-lock">
-          <span class="row-label">AFFiNE & Notion Dikey Koruma<small>Videoyu yatay kesmeden orijinal dikey boyutta mühürler</small></span>
-          <input class="switch" type="checkbox" id="affine-lock" checked>
+        <label class="row" for="ratio-lock">
+          <span class="row-label">Orijinal En-Boy Oranını Koru<small>Dikey ve yatay videoları kırpmadan tam boyda üretir</small></span>
+          <input class="switch" type="checkbox" id="ratio-lock" checked>
         </label>
       </div>
     </form>
@@ -299,22 +294,22 @@
     <section class="faq" aria-labelledby="faq-h">
       <h2 id="faq-h">Sık Sorulan Sorular</h2>
       <details open>
-        <summary>AFFiNE’ye video yüklerken yatay kesilmesini nasıl önlerim?</summary>
-        <p>AFFiNE ve Notion gibi bilgi tabanı uygulamaları standart <code>.mp4</code> videolarını yatay (16:9) video oynatıcı çerçevesine zorladığı için dikey videoları kırpar. Videonuzu burada <b>Hareketli WebP</b> veya <b>GIF</b> formatına çevirdiğinizde AFFiNE dosyayı görsel bloğu olarak tanır ve dikey (9:16) tam boyda kesmeden oynatır.</p>
+        <summary>WebP mi yoksa GIF olarak mı indirmeliyim?</summary>
+        <p>Videoyu dönüştürdüğünüzde ikisini de aynı anda hazırlayıp gerçek dosya boyutlarını (MB/KB) yan yana gösteriyoruz. <b>Hareketli WebP</b> 16.7 milyon rengi korur ve GIF’e kıyasla 5–10 kat daha az yer kaplar. <b>GIF</b> ise en eski platformlarda bile sorunsuz çalışır.</p>
       </details>
       <details>
-        <summary>Neden GIF yerine Hareketli WebP kullanmalıyım?</summary>
-        <p>Klasik GIF formatı sadece 256 renk destekler ve 5 saniyelik bir videoyu 25–40 MB boyutuna şişirir. <b>Hareketli WebP</b> ise hem 16.7 milyon rengi cam gibi korur hem de aynı videoyu 1.5–2 MB boyutuna indirerek AFFiNE çalışma alanınızın şişmesini önler.</p>
+        <summary>Dikey (9:16) videolar dönüştürülürken kırpılır mı?</summary>
+        <p>Hayır. Varsayılan olarak orijinal en-boy oranı korunur; Reels, Shorts veya telefonla çekilen dikey videolar yanlardan veya üstten kesilmeden tam boy olarak WebP ve GIF formatına çevrilir.</p>
       </details>
       <details>
         <summary>Facebook, Pinterest ve YouTube Shorts videolarını nasıl çeviririm?</summary>
-        <p>Pinterest, Facebook Reel ve YouTube Shorts bağlantılarını doğrudan kutunun altındaki link alanına yapıştırıp <b>Linkten Çek</b> diyebilir ya da indirdiğiniz herhangi bir videoyu doğrudan kutuya sürükleyip film şeridinden istediğiniz saniyeyi keserek dönüştürebilirsiniz.</p>
+        <p>Pinterest, Facebook Reel ve YouTube Shorts bağlantılarını doğrudan kutunun altındaki link alanına yapıştırıp <b>Linkten Çek</b> diyebilir ya da bilgisayarınızdaki herhangi bir videoyu sürükleyip film şeridinden istediğiniz saniyeyi keserek dönüştürebilirsiniz.</p>
       </details>
     </section>
 
     <article class="article">
       <h2>Ücretsiz ve Filigransız Online Video GIF / WebP Dönüştürücü</h2>
-      <p><b>videogif</b>, sosyal medyada (Pinterest, Facebook Reels, YouTube Shorts, Instagram) veya bilgisayarınızda bulunan videoları reklam beklemeden, filigran eklemeden ve kalite kaybı yaşamadan <b>Hareketli WebP</b> ve <b>GIF89a</b> formatına dönüştürmek için tasarlandı.</p>
+      <p><b>videogif</b>, sosyal medyada (Pinterest, Facebook Reels, YouTube Shorts, Instagram) veya bilgisayarınızda bulunan videoları reklam beklemeden, filigran eklemeden ve kalite kaybı yaşamadan tek seferde hem <b>Hareketli WebP</b> hem de <b>GIF</b> formatına dönüştürmek için tasarlandı.</p>
     </article>
   </main>
 

@@ -180,12 +180,12 @@ main {
 
 /* Hero Section — freeimage.dev exact */
 .hero {
-  padding: 8vh 0 28px;
+  padding: 5.5vh 0 24px;
 }
 
 .hero .eyebrow {
-  margin: 0 0 10px;
-  font-size: 15px;
+  margin: 0 0 8px;
+  font-size: 14.5px;
   font-weight: 600;
   letter-spacing: -0.005em;
   color: var(--ink-2);
@@ -193,10 +193,16 @@ main {
 
 .hero .headline {
   margin: 0;
-  font-size: clamp(40px, 11vw, 60px);
-  line-height: 1.02;
-  letter-spacing: -0.045em;
+  font-size: clamp(25px, 5.2vw, 37px);
+  line-height: 1.12;
+  letter-spacing: -0.038em;
   font-weight: 700;
+}
+
+@media (min-width: 560px) {
+  .hero .headline {
+    white-space: nowrap;
+  }
 }
 
 .perks {
@@ -1165,44 +1171,126 @@ main {
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: 10px;
   margin-top: 14px;
 }
 
+.download-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 520px) {
+  .download-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .btn {
-  flex: 1 1 0%;
-  min-height: 46px;
+  min-height: 50px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   text-decoration: none;
   border-radius: var(--r-ctl);
-  background: var(--fill);
-  font-size: 16px;
-  font-weight: 550;
-  letter-spacing: -0.01em;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   padding: 0 14px;
-  transition: transform 0.12s, background 0.2s;
+  transition: transform 0.12s, background 0.2s, border-color 0.2s;
   white-space: nowrap;
+}
+
+.btn:hover {
+  background: var(--fill);
 }
 
 .btn.primary {
   background: var(--ink);
   color: var(--paper);
+  border-color: transparent;
 }
 
-.meta {
-  margin: 12px 2px 0;
-  color: var(--ink-2);
-  font-size: 13.5px;
+.btn.primary:hover {
+  opacity: 0.92;
+}
+
+.dl-btn {
+  justify-content: space-between;
+  padding: 0 14px 0 16px;
+}
+
+.dl-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.dl-size {
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.btn.primary .dl-size {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--paper);
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn.primary .dl-size {
+    background: rgba(0, 0, 0, 0.18);
+  }
+}
+
+.dl-btn.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.actions-sub {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   flex-wrap: wrap;
-  gap: 8px;
+  padding: 0 2px;
+}
+
+.btn-link {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.btn-link:hover {
+  color: var(--ink);
+  background: var(--fill);
+}
+
+.meta {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .meta strong {

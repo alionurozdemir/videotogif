@@ -3,10 +3,11 @@
 > https://videogif.vercel.app
 
 ## Summary
-videogif is a 100% free, no-watermark, in-browser video to Animated WebP and GIF89a converter built for knowledge-base tools (AFFiNE, Notion, Obsidian) and social media clips (Pinterest, Facebook Reels, YouTube Shorts).
+videogif is a 100% free, no-watermark, in-browser video to Animated WebP and GIF converter for MP4, MOV, WebM, Pinterest, Facebook Reels, and YouTube Shorts clips.
 
 ## Key Features
-- **AFFiNE & Notion Vertical Lock**: Prevents vertical (9:16) videos from being horizontally cropped by converting them into full-height Animated WebP or GIF image blocks.
-- **Animated WebP Muxer**: Produces files up to 90% smaller than legacy GIFs while preserving 16.7M colors.
-- **100% Client-Side Privacy**: Frames are decoded and encoded directly inside the user's browser without server queues.
+- **Dual Output in One Click**: Converts any trimmed clip into both Animated WebP and GIF simultaneously, displaying exact file sizes side by side.
+- **Visual Filmstrip Trimmer**: iPhone Photos-style draggable trim handles with live frame scrubbing.
+- **Original Aspect Ratio Preserved**: Keeps full vertical (9:16) and horizontal (16:9) dimensions without cropping.
+- **100% Client-Side Privacy**: Frames are decoded and encoded directly inside the user's browser with zero server storage.
 - **Violentmonkey Userscript**: `/videotogif.user.js` adds a 1-click button onto Pinterest, Facebook Reels, and YouTube Shorts.

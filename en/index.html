@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Free Video to Animated WebP & GIF Converter (No Watermark) | videogif</title>
-  <meta name="description" content="Convert MP4, MOV, WebM, Pinterest, and Facebook Reels videos to Animated WebP or GIF in seconds. 100% free, in-browser, no watermark, preserves full vertical 9:16 height for AFFiNE & Notion.">
+  <title>Convert Video to GIF or Animated WebP (Free & No Watermark) | videogif</title>
+  <meta name="description" content="Convert MP4, MOV, WebM, Pinterest, Facebook Reels, and YouTube Shorts videos to Animated WebP or GIF in seconds. 100% free, in-browser, no watermark, original aspect ratio preserved.">
   <link rel="canonical" href="https://videogif.vercel.app/en">
+  <link rel="alternate" hreflang="tr" href="https://videogif.vercel.app/">
+  <link rel="alternate" hreflang="en" href="https://videogif.vercel.app/en">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
 </head>
@@ -22,19 +24,14 @@
   </header>
 
   <main>
-    <nav class="kind" aria-label="Output format">
-      <button type="button" data-kind-format="webp" aria-current="page">Animated WebP</button>
-      <button type="button" data-kind-format="gif">GIF Converter</button>
-    </nav>
-
     <section class="hero" id="hero">
-      <h1 class="eyebrow" id="eyebrow">Free online video to animated WebP converter</h1>
-      <p class="headline" id="headline">Drop.<br>Make it WebP.</p>
+      <h1 class="eyebrow" id="eyebrow">Free online video converter</h1>
+      <p class="headline" id="headline">Convert video to GIF or WebP.</p>
       <ul class="perks" aria-label="Perks">
         <li>Completely free</li>
         <li>No sign-up</li>
         <li>No watermark</li>
-        <li>Full vertical height (AFFiNE ready)</li>
+        <li>Original vertical &amp; horizontal size</li>
       </ul>
     </section>
 
@@ -49,21 +46,36 @@
       </div>
 
       <div class="actions" id="actions" hidden>
-        <a class="btn primary" id="download" download="video-affine.webp">Download Full Size</a>
-        <button class="btn" id="copy-btn" type="button">Copy for AFFiNE</button>
-        <button class="btn" id="again" type="button">Convert Another</button>
-      </div>
+        <div class="download-grid">
+          <a class="btn primary dl-btn" id="download-webp" download="video.webp">
+            <span class="dl-main">
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 2.5v8m0 0l-3.2-3.2M8 10.5l3.2-3.2M2.8 13.2h10.4"></path>
+              </svg>
+              <span>Download WebP</span>
+            </span>
+            <span class="dl-size" id="size-webp">—</span>
+          </a>
 
-      <p class="meta" id="meta" hidden></p>
+          <a class="btn dl-btn" id="download-gif" download="video.gif">
+            <span class="dl-main">
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 2.5v8m0 0l-3.2-3.2M8 10.5l3.2-3.2M2.8 13.2h10.4"></path>
+              </svg>
+              <span>Download GIF</span>
+            </span>
+            <span class="dl-size" id="size-gif">—</span>
+          </a>
+        </div>
+
+        <div class="actions-sub">
+          <p class="meta" id="meta" hidden></p>
+          <button class="btn-link" id="again" type="button">New Video</button>
+        </div>
+      </div>
     </section>
 
     <div class="notice" id="notice" hidden></div>
-
-    <button class="daily" id="daily" type="button">
-      <span class="daily-k">AFFiNE Vertical Demo</span>
-      <span class="daily-t">Test a 9:16 vertical animation without horizontal cropping (90% smaller WebP)</span>
-      <span class="daily-go" aria-hidden="true">→</span>
-    </button>
 
     <form class="composer" id="form" autocomplete="off">
       <div class="seg" id="mode" role="tablist" aria-label="Mode">
@@ -92,7 +104,7 @@
               <div class="loaded-badges">
                 <span class="badge" id="badge-res">720×1280 · Vertical</span>
                 <span class="badge" id="badge-size">6.40 MB</span>
-                <span class="badge ok" id="badge-affine">✓ Vertical Lock</span>
+                <span class="badge ok" id="badge-ratio">✓ Original Ratio</span>
               </div>
             </div>
             <div class="head-actions">
@@ -170,14 +182,60 @@
         </div>
 
         <div class="box-foot">
-          <span class="count" id="count">Output: Animated WebP · 480p · 15 FPS</span>
-          <button class="go" id="go" type="submit" disabled>Convert to WebP</button>
+          <span class="count" id="count">Output: WebP + GIF · 480p · 15 FPS</span>
+          <button class="go" id="go" type="submit" disabled>Convert</button>
         </div>
       </div>
 
-      <div class="pro" id="pro" hidden></div>
+      <div class="pro" id="pro" hidden>
+        <div class="row">
+          <span class="row-label">Resolution</span>
+          <div class="seg small" id="seg-size" role="radiogroup" aria-label="Resolution">
+            <button type="button" role="radio" data-v="360" aria-checked="false">360p</button>
+            <button type="button" role="radio" data-v="480" aria-checked="true">480p</button>
+            <button type="button" role="radio" data-v="720" aria-checked="false">720p</button>
+            <button type="button" role="radio" data-v="orig" aria-checked="false">Full</button>
+            <i class="thumb" style="--w: calc((100% - 4px) / 4); --x: 100%;"></i>
+          </div>
+        </div>
+
+        <div class="row">
+          <span class="row-label">Frame Rate (FPS)</span>
+          <div class="seg small" id="seg-fps" role="radiogroup" aria-label="Frame Rate">
+            <button type="button" role="radio" data-v="10" aria-checked="false">10</button>
+            <button type="button" role="radio" data-v="15" aria-checked="true">15</button>
+            <button type="button" role="radio" data-v="24" aria-checked="false">24</button>
+            <i class="thumb" style="--w: calc((100% - 4px) / 3); --x: 100%;"></i>
+          </div>
+        </div>
+
+        <div class="row">
+          <span class="row-label">Aspect Ratio</span>
+          <div class="shapes" id="aspect" role="radiogroup" aria-label="Aspect Ratio">
+            <button type="button" role="radio" data-v="orig" aria-checked="true" aria-label="Original"><i class="sorig"></i><b>Full</b></button>
+            <button type="button" role="radio" data-v="9:16" aria-checked="false" aria-label="Vertical 9:16"><i class="s916"></i><b>9:16</b></button>
+            <button type="button" role="radio" data-v="1:1" aria-checked="false" aria-label="Square 1:1"><i class="s11"></i><b>1:1</b></button>
+            <button type="button" role="radio" data-v="16:9" aria-checked="false" aria-label="Landscape 16:9"><i class="s169"></i><b>16:9</b></button>
+          </div>
+        </div>
+
+        <label class="row" for="ratio-lock">
+          <span class="row-label">Preserve Original Ratio<small>Keep full vertical or horizontal dimensions without cropping</small></span>
+          <input class="switch" type="checkbox" id="ratio-lock" checked>
+        </label>
+      </div>
     </form>
   </main>
+
+  <footer>
+    <nav class="more" aria-label="Tools and language">
+      <ul>
+        <li><a href="/" hreflang="tr" lang="tr">Türkçe</a></li>
+        <li><a href="/videotogif.user.js">Violentmonkey Script</a></li>
+      </ul>
+    </nav>
+    <p>100% free and ad-free. Everything runs directly in your browser; your videos are never stored on any server.</p>
+  </footer>
 
   <script type="module" src="/app.js"></script>
 </body>

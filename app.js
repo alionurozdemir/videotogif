@@ -1,8 +1,7 @@
 import {
   encodeAnimatedWebP,
   encodeGIF89a,
-  extractVideoFrames,
-  generateDemoVerticalFrames
+  extractVideoFrames
 } from './converter.js';
 
 const isEn = document.documentElement.lang === 'en';
@@ -10,46 +9,31 @@ const UNIT = isEn ? 's' : ' sn';
 
 const TEXT = isEn
   ? {
-      headlineWebP: 'Drop.<br>Make it WebP.',
-      headlineGIF: 'Drop.<br>Make it GIF.',
-      eyebrowWebP: 'Free online video to animated WebP converter',
-      eyebrowGIF: 'Free online video to GIF converter',
-      btnWebP: 'Convert to WebP',
-      btnGIF: 'Convert to GIF',
       extracting: 'Extracting frames...',
       encodingWebP: 'Encoding Animated WebP...',
-      encodingGIF: 'Encoding GIF89a...',
-      copied: 'Copied! Paste into AFFiNE (Ctrl+V)',
-      copyFail: 'Downloaded automatically (Browser restricts raw WebP clipboard)',
-      saved: 'saved',
-      verticalKept: 'Full vertical height preserved',
-      summaryPrefix: 'Output:'
+      encodingGIF: 'Encoding GIF...',
+      smaller: 'smaller than GIF',
+      frames: 'frames',
+      summaryPrefix: 'Output:',
+      unavailable: 'N/A'
     }
   : {
-      headlineWebP: 'Bırak.<br>WebP olsun.',
-      headlineGIF: 'Bırak.<br>GIF olsun.',
-      eyebrowWebP: 'Ücretsiz online video GIF ve hareketli WebP dönüştürücü',
-      eyebrowGIF: 'Ücretsiz online videoyu GIF yapma aracı',
-      btnWebP: 'WebP Oluştur',
-      btnGIF: 'GIF Oluştur',
       extracting: 'Kareler ayıklanıyor...',
-      encodingWebP: 'Hareketli WebP işleniyor...',
-      encodingGIF: 'Optimize GIF89a işleniyor...',
-      copied: 'Panoya kopyalandı! AFFiNE’ye yapıştır (Ctrl+V)',
-      copyFail: 'Dosya indirildi (Sürükleyip AFFiNE’ye bırakabilirsin)',
-      saved: 'daha küçük',
-      verticalKept: 'Dikey tam boy korundu',
-      summaryPrefix: 'Çıktı:'
+      encodingWebP: 'Hareketli WebP hazırlanıyor...',
+      encodingGIF: 'GIF hazırlanıyor...',
+      smaller: 'GIF’ten daha küçük',
+      frames: 'kare',
+      summaryPrefix: 'Çıktı:',
+      unavailable: 'Yok'
     };
 
 // State
 const state = {
-  format: 'webp',
   mode: 'simple',
   size: '480',
   fps: 15,
   aspect: 'orig',
-  affineLock: true,
+  ratioLock: true,
   file: null,
   videoUrl: null,
   fileName: 'video',
@@ -60,15 +44,14 @@ const state = {
   isDraggingTrim: false,
   videoWidth: 0,
   videoHeight: 0,
-  resultBlob: null,
-  resultUrl: null,
+  webpBlob: null,
+  webpUrl: null,
+  gifBlob: null,
+  gifUrl: null,
   thumbJobId: 0
 };
 
 // DOM Elements
-const kindBtns = document.querySelectorAll('[data-kind-format]');
-const eyebrowEl = document.getElementById('eyebrow');
-const headlineEl = document.getElementById('headline');
 const modeSeg = document.getElementById('mode');
 const proPanel = document.getElementById('pro');
 const boxEl = document.getElementById('box');
@@ -86,11 +69,10 @@ const iconPlay = document.getElementById('icon-play');
 const loadedName = document.getElementById('loaded-name');
 const badgeRes = document.getElementById('badge-res');
 const badgeSize = document.getElementById('badge-size');
-const badgeAffine = document.getElementById('badge-affine');
+const badgeRatio = document.getElementById('badge-ratio');
 const removeBtn = document.getElementById('remove-btn');
 const countEl = document.getElementById('count');
 const goBtn = document.getElementById('go');
-const dailyBtn = document.getElementById('daily');
 
 // iPhone Filmstrip Trimmer Elements
 const filmstripStage = document.getElementById('filmstrip-stage');
@@ -119,8 +101,10 @@ const waitSmall = document.getElementById('wait-small');
 const progressBar = document.querySelector('#progress i');
 const noticeEl = document.getElementById('notice');
 const actionsEl = document.getElementById('actions');
-const downloadBtn = document.getElementById('download');
-const copyBtn = document.getElementById('copy-btn');
+const downloadWebpBtn = document.getElementById('download-webp');
+const downloadGifBtn = document.getElementById('download-gif');
+const sizeWebpEl = document.getElementById('size-webp');
+const sizeGifEl = document.getElementById('size-gif');
 const againBtn = document.getElementById('again');
 const metaEl = document.getElementById('meta');
 
@@ -150,34 +134,13 @@ function updateSegThumb(segEl, activeIndex, totalCount) {
 }
 
 function syncUI() {
-  const isWebP = state.format === 'webp';
-
-  kindBtns.forEach((btn) => {
-    const active = btn.dataset.kindFormat === state.format;
-    if (active) btn.setAttribute('aria-current', 'page');
-    else btn.removeAttribute('aria-current');
-  });
-
-  if (eyebrowEl) eyebrowEl.textContent = isWebP ? TEXT.eyebrowWebP : TEXT.eyebrowGIF;
-  if (headlineEl) headlineEl.innerHTML = isWebP ? TEXT.headlineWebP : TEXT.headlineGIF;
-  if (goBtn) goBtn.textContent = isWebP ? TEXT.btnWebP : TEXT.btnGIF;
-
-  const formatSeg = document.getElementById('seg-format');
-  if (formatSeg) {
-    const btns = Array.from(formatSeg.querySelectorAll('button'));
-    btns.forEach((b, idx) => {
-      const checked = b.dataset.v === state.format;
-      b.setAttribute('aria-checked', String(checked));
-      if (checked) updateSegThumb(formatSeg, idx, btns.length);
-    });
-  }
-
-  const fmtLabel = isWebP ? 'Hareketli WebP' : 'GIF89a';
   const resLabel = state.size === 'orig' ? (isEn ? 'Original' : 'Orijinal') : `${state.size}p`;
   const clipDur = Math.max(0.3, state.trimEnd - state.trimStart).toFixed(1);
-  countEl.textContent = state.videoUrl
-    ? `${TEXT.summaryPrefix} ${fmtLabel} · ${resLabel} · ${state.fps} FPS · ${clipDur}${UNIT}`
-    : `${TEXT.summaryPrefix} ${fmtLabel} · ${resLabel} · ${state.fps} FPS`;
+  if (countEl) {
+    countEl.textContent = state.videoUrl
+      ? `${TEXT.summaryPrefix} WebP + GIF · ${resLabel} · ${state.fps} FPS · ${clipDur}${UNIT}`
+      : `${TEXT.summaryPrefix} WebP + GIF · ${resLabel} · ${state.fps} FPS`;
+  }
 }
 
 // ============================================================
@@ -207,7 +170,6 @@ function updateTrimmerVisuals() {
     tooltipWindow.textContent = `${state.trimStart.toFixed(1)} – ${state.trimEnd.toFixed(1)}${UNIT}`;
   }
 
-  // Highlight matching preset button if any
   presetBtns.forEach((btn) => {
     const val = btn.dataset.dur;
     if (val === 'all') {
@@ -232,7 +194,6 @@ function updatePlayheadVisual(currentTime) {
   }
 }
 
-// Generate 9 thumbnails across the video duration in background using a separate hidden video element
 async function generateFilmstripThumbnails(srcUrl, duration, jobId) {
   if (!filmstripThumbs) return;
   filmstripThumbs.innerHTML = '';
@@ -306,7 +267,7 @@ async function generateFilmstripThumbnails(srcUrl, duration, jobId) {
 function initFilmstripInteractions() {
   if (!filmstripStage) return;
 
-  let dragMode = null; // 'left' | 'right' | 'window' | 'scrub'
+  let dragMode = null;
   let startX = 0;
   let initialStart = 0;
   let initialEnd = 0;
@@ -402,7 +363,6 @@ function initFilmstripInteractions() {
     dragMode = null;
     state.isDraggingTrim = false;
 
-    // When handle released, jump to start of cut and play loop so user sees exact trimmed clip
     if (lastMode === 'left' || lastMode === 'right' || lastMode === 'window') {
       previewVideo.currentTime = state.trimStart;
     }
@@ -422,7 +382,6 @@ function initFilmstripInteractions() {
     onPointerDown(e, 'scrub');
   });
 
-  // Quick Duration Presets (3 sn / 6 sn / 10 sn / Tamamı)
   presetBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       if (!state.duration) return;
@@ -445,7 +404,6 @@ function initFilmstripInteractions() {
     });
   });
 
-  // Loop video strictly inside [trimStart, trimEnd]
   previewVideo.addEventListener('timeupdate', () => {
     if (state.isDraggingTrim) return;
     const t = previewVideo.currentTime;
@@ -485,14 +443,6 @@ function initFilmstripInteractions() {
 
 // Setup Segmented Controls
 function initSegmentedControls() {
-  kindBtns.forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      state.format = btn.dataset.kindFormat;
-      syncUI();
-    });
-  });
-
   if (modeSeg) {
     const btns = Array.from(modeSeg.querySelectorAll('button'));
     btns.forEach((btn, idx) => {
@@ -521,7 +471,6 @@ function initSegmentedControls() {
     });
   };
 
-  setupRadioSeg('seg-format', 'format');
   setupRadioSeg('seg-size', 'size');
   setupRadioSeg('seg-fps', 'fps', Number);
 
@@ -533,21 +482,27 @@ function initSegmentedControls() {
         btns.forEach((b) => b.setAttribute('aria-checked', 'false'));
         btn.setAttribute('aria-checked', 'true');
         state.aspect = btn.dataset.v;
+        if (state.aspect !== 'orig') {
+          state.ratioLock = false;
+          const ratioSwitch = document.getElementById('ratio-lock');
+          if (ratioSwitch) ratioSwitch.checked = false;
+          if (badgeRatio) badgeRatio.hidden = true;
+        }
         syncUI();
       });
     });
   }
 
-  const affineSwitch = document.getElementById('affine-lock');
-  if (affineSwitch) {
-    affineSwitch.addEventListener('change', () => {
-      state.affineLock = affineSwitch.checked;
-      if (state.affineLock) {
+  const ratioSwitch = document.getElementById('ratio-lock');
+  if (ratioSwitch) {
+    ratioSwitch.addEventListener('change', () => {
+      state.ratioLock = ratioSwitch.checked;
+      if (state.ratioLock) {
         state.aspect = 'orig';
         const aspectBtns = document.querySelectorAll('#aspect button');
         aspectBtns.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.v === 'orig')));
       }
-      if (badgeAffine) badgeAffine.hidden = !state.affineLock;
+      if (badgeRatio) badgeRatio.hidden = !state.ratioLock;
     });
   }
 }
@@ -584,7 +539,7 @@ function loadVideoSource(srcUrl, name, byteSize = 0) {
     loadedName.textContent = name;
     badgeRes.textContent = `${state.videoWidth}×${state.videoHeight} · ${orientText}`;
     badgeSize.textContent = byteSize > 0 ? formatBytes(byteSize) : `${dur.toFixed(1)}s`;
-    badgeAffine.hidden = !state.affineLock;
+    if (badgeRatio) badgeRatio.hidden = !state.ratioLock;
 
     dropzoneEl.hidden = true;
     loadedCard.hidden = false;
@@ -595,7 +550,6 @@ function loadVideoSource(srcUrl, name, byteSize = 0) {
     previewVideo.currentTime = 0;
     previewVideo.play().catch(() => {});
 
-    // Generate iPhone Filmstrip Thumbnails
     generateFilmstripThumbnails(srcUrl, dur, currentJobId);
   };
 
@@ -654,7 +608,7 @@ async function handleUrlExtract(rawUrl) {
   }
 }
 
-async function runConversion(customFrames = null) {
+async function runConversion() {
   hideNotice();
   stageEl.hidden = false;
   frameEl.classList.add('busy');
@@ -667,7 +621,7 @@ async function runConversion(customFrames = null) {
 
   const updateProgress = (ratio, label) => {
     const pct = Math.min(100, Math.max(1, Math.round(ratio * 100)));
-    waitBig.textContent = `%${pct}`;
+    waitBig.textContent = isEn ? `${pct}%` : `%${pct}`;
     if (label) waitSmall.textContent = label;
     if (progressBar) progressBar.style.width = `${pct}%`;
   };
@@ -675,54 +629,68 @@ async function runConversion(customFrames = null) {
   stageEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
   try {
-    let frames, width, height;
+    previewVideo.pause();
     const fps = state.fps;
+    const sTime = Math.max(0, state.trimStart);
+    const eTime = Math.min(state.duration || 6, Math.max(sTime + 0.3, state.trimEnd));
 
-    if (customFrames) {
-      frames = customFrames.frames;
-      width = customFrames.width;
-      height = customFrames.height;
-      updateProgress(0.5, state.format === 'webp' ? TEXT.encodingWebP : TEXT.encodingGIF);
-    } else {
-      previewVideo.pause();
-      const sTime = Math.max(0, state.trimStart);
-      const eTime = Math.min(state.duration || 6, Math.max(sTime + 0.3, state.trimEnd));
+    // 1) Kareleri tek seferde ayıkla (%0 -> %45)
+    updateProgress(0.03, TEXT.extracting);
+    const { frames, width, height } = await extractVideoFrames({
+      videoEl: previewVideo,
+      startTime: sTime,
+      endTime: eTime,
+      fps,
+      targetSize: state.size,
+      aspectMode: state.ratioLock ? 'orig' : state.aspect,
+      onProgress: (p) => updateProgress(p * 0.45, TEXT.extracting)
+    });
 
-      updateProgress(0.05, TEXT.extracting);
-      const extracted = await extractVideoFrames({
-        videoEl: previewVideo,
-        startTime: sTime,
-        endTime: eTime,
-        fps,
-        targetSize: state.size,
-        aspectMode: state.affineLock ? 'orig' : state.aspect,
-        onProgress: (p) => updateProgress(p, TEXT.extracting)
-      });
-      frames = extracted.frames;
-      width = extracted.width;
-      height = extracted.height;
+    // 2) Hareketli WebP üret (%45 -> %70)
+    let webpBlob = null;
+    try {
+      updateProgress(0.46, TEXT.encodingWebP);
+      webpBlob = await encodeAnimatedWebP(frames, width, height, fps, (p) =>
+        updateProgress(0.45 + p * 0.25, TEXT.encodingWebP)
+      );
+    } catch {
+      webpBlob = null;
     }
 
-    let outBlob;
-    if (state.format === 'webp') {
-      updateProgress(0.52, TEXT.encodingWebP);
-      outBlob = await encodeAnimatedWebP(frames, width, height, fps, (p) =>
-        updateProgress(p, TEXT.encodingWebP)
-      );
+    // 3) GIF89a üret (%70 -> %100)
+    updateProgress(0.71, TEXT.encodingGIF);
+    const gifBlob = await encodeGIF89a(frames, width, height, fps, (p) =>
+      updateProgress(0.70 + p * 0.30, TEXT.encodingGIF)
+    );
+
+    if (state.webpUrl) URL.revokeObjectURL(state.webpUrl);
+    if (state.gifUrl) URL.revokeObjectURL(state.gifUrl);
+
+    state.webpBlob = webpBlob;
+    state.webpUrl = webpBlob ? URL.createObjectURL(webpBlob) : null;
+    state.gifBlob = gifBlob;
+    state.gifUrl = URL.createObjectURL(gifBlob);
+
+    // WebP İndirme Butonu ve Gerçek Boyutu
+    if (webpBlob && state.webpUrl) {
+      downloadWebpBtn.href = state.webpUrl;
+      downloadWebpBtn.download = `${state.fileName}.webp`;
+      downloadWebpBtn.classList.remove('disabled');
+      sizeWebpEl.textContent = formatBytes(webpBlob.size);
     } else {
-      updateProgress(0.52, TEXT.encodingGIF);
-      outBlob = await encodeGIF89a(frames, width, height, fps, (p) =>
-        updateProgress(p, TEXT.encodingGIF)
-      );
+      downloadWebpBtn.removeAttribute('href');
+      downloadWebpBtn.classList.add('disabled');
+      sizeWebpEl.textContent = TEXT.unavailable;
     }
 
-    if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
-    state.resultBlob = outBlob;
-    state.resultUrl = URL.createObjectURL(outBlob);
+    // GIF İndirme Butonu ve Gerçek Boyutu
+    downloadGifBtn.href = state.gifUrl;
+    downloadGifBtn.download = `${state.fileName}.gif`;
+    downloadGifBtn.classList.remove('disabled');
+    sizeGifEl.textContent = formatBytes(gifBlob.size);
 
-    const ext = state.format === 'webp' ? 'webp' : 'gif';
-    const outFileName = `${state.fileName}-affine.${ext}`;
-
+    // Önizleme (WebP destekliyse cam gibi WebP, değilse GIF)
+    const previewUrl = state.webpUrl || state.gifUrl;
     resultImg.onload = () => {
       frameEl.classList.remove('busy');
       waitEl.hidden = true;
@@ -731,26 +699,20 @@ async function runConversion(customFrames = null) {
       actionsEl.hidden = false;
       metaEl.hidden = false;
     };
-    resultImg.src = state.resultUrl;
+    resultImg.src = previewUrl;
 
-    downloadBtn.href = state.resultUrl;
-    downloadBtn.download = outFileName;
-
-    const newSizeStr = formatBytes(outBlob.size);
-    let savingsHtml = `<span>${width}×${height}px · ${frames.length} kare · ${ext.toUpperCase()}</span>`;
-    if (state.originalBytes > outBlob.size) {
-      const pctSaved = Math.round((1 - outBlob.size / state.originalBytes) * 100);
-      savingsHtml += `<strong>${formatBytes(state.originalBytes)} → ${newSizeStr} (%${pctSaved} ${TEXT.saved})</strong>`;
-    } else {
-      savingsHtml += `<strong>${newSizeStr} · ${TEXT.verticalKept}</strong>`;
+    let metaHtml = `<span>${width}×${height}px · ${frames.length} ${TEXT.frames}</span>`;
+    if (webpBlob && gifBlob.size > webpBlob.size) {
+      const pct = Math.round((1 - webpBlob.size / gifBlob.size) * 100);
+      metaHtml += ` · <strong>WebP %${pct} ${TEXT.smaller}</strong>`;
     }
-    metaEl.innerHTML = savingsHtml;
+    metaEl.innerHTML = metaHtml;
   } catch (err) {
     frameEl.classList.remove('busy');
     stageEl.hidden = true;
     showNotice(err.message || 'Dönüştürme sırasında bir hata oluştu.', true);
   } finally {
-    goBtn.disabled = !state.videoUrl && !customFrames;
+    goBtn.disabled = !state.videoUrl;
   }
 }
 
@@ -837,39 +799,6 @@ function initEvents() {
     runConversion();
   });
 
-  if (dailyBtn) {
-    dailyBtn.addEventListener('click', async () => {
-      state.format = 'webp';
-      state.affineLock = true;
-      syncUI();
-      state.fileName = 'affine-dikey-demo';
-      state.originalBytes = 4850000;
-      const demo = await generateDemoVerticalFrames();
-      await runConversion(demo);
-    });
-  }
-
-  if (copyBtn) {
-    copyBtn.addEventListener('click', async () => {
-      if (!state.resultBlob) return;
-      try {
-        if (navigator.clipboard && window.ClipboardItem) {
-          await navigator.clipboard.write([
-            new ClipboardItem({ [state.resultBlob.type]: state.resultBlob })
-          ]);
-          const orig = copyBtn.textContent;
-          copyBtn.textContent = TEXT.copied;
-          setTimeout(() => (copyBtn.textContent = orig), 2600);
-          return;
-        }
-      } catch {}
-      downloadBtn.click();
-      const orig = copyBtn.textContent;
-      copyBtn.textContent = TEXT.copyFail;
-      setTimeout(() => (copyBtn.textContent = orig), 3000);
-    });
-  }
-
   if (againBtn) {
     againBtn.addEventListener('click', () => {
       removeBtn.click();
@@ -878,10 +807,6 @@ function initEvents() {
   }
 
   const params = new URLSearchParams(window.location.search);
-  const qFormat = params.get('format');
-  if (qFormat === 'gif' || qFormat === 'webp') {
-    state.format = qFormat;
-  }
   const qUrl = params.get('url');
   if (qUrl) {
     urlInput.value = qUrl;

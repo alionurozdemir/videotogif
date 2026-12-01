@@ -1,6 +1,6 @@
 /**
  * videogif — 100% Tarayıcı İçi Video -> Hareketli WebP & GIF89a Motoru
- * Sunucusuz, reklamsız, filigransız, dikey (9:16 AFFiNE / Notion) tam boy korumalı.
+ * Sunucusuz, reklamsız, filigransız, orijinal en-boy korumalı.
  */
 
 // --- 1. HAREKETLİ WEBP (RIFF VP8X + ANIM + ANMF) MUXER MOTORU ---
@@ -65,7 +65,10 @@ export async function encodeAnimatedWebP(frames, width, height, fps, onProgress)
 
     anmfChunks.push(anmf);
     if (onProgress) {
-      onProgress(0.5 + ((i + 1) / frames.length) * 0.5);
+      onProgress((i + 1) / frames.length);
+    }
+    if (i % 6 === 0) {
+      await new Promise((r) => setTimeout(r, 0));
     }
   }
 
@@ -213,7 +216,7 @@ export async function encodeGIF89a(frames, width, height, fps, onProgress) {
     lzwEncodeFrame(indexedPixels, bytes);
 
     if (onProgress) {
-      onProgress(0.5 + ((f + 1) / frames.length) * 0.5);
+      onProgress((f + 1) / frames.length);
     }
     // UI'ın donmaması için mikro mola
     if (f % 4 === 0) {
@@ -401,7 +404,7 @@ export async function extractVideoFrames({
     frames.push(c);
 
     if (onProgress) {
-      onProgress(((i + 1) / totalFrames) * 0.5);
+      onProgress((i + 1) / totalFrames);
     }
   }
 
