@@ -281,9 +281,21 @@ async function generateFilmstripThumbnails(srcUrl, duration, jobId) {
 
     if (state.thumbJobId !== jobId) break;
     const c = placeholders[i];
-    if (c && thumbVid.videoWidth > 0) {
+    if (c && thumbVid.videoWidth > 0 && thumbVid.videoHeight > 0) {
       const ctx = c.getContext('2d');
-      ctx.drawImage(thumbVid, 0, 0, c.width, c.height);
+      const vw = thumbVid.videoWidth;
+      const vh = thumbVid.videoHeight;
+      const targetRatio = c.width / c.height;
+      const srcRatio = vw / vh;
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+      if (srcRatio > targetRatio) {
+        sw = vh * targetRatio;
+        sx = (vw - sw) / 2;
+      } else {
+        sh = vw / targetRatio;
+        sy = (vh - sh) / 2;
+      }
+      ctx.drawImage(thumbVid, sx, sy, sw, sh, 0, 0, c.width, c.height);
     }
   }
 
