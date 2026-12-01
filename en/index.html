@@ -78,12 +78,6 @@
     <div class="notice" id="notice" hidden></div>
 
     <form class="composer" id="form" autocomplete="off">
-      <div class="seg" id="mode" role="tablist" aria-label="Mode">
-        <button type="button" role="tab" data-v="simple" aria-selected="true">Simple</button>
-        <button type="button" role="tab" data-v="pro" aria-selected="false">Pro</button>
-        <i class="thumb" style="--w: calc((100% - 4px) / 2); --x: 0%;"></i>
-      </div>
-
       <div class="box" id="box">
         <input class="sr" type="file" id="file-input" accept="video/mp4,video/webm,video/quicktime,video/*,.mp4,.webm,.mov,.mkv,.m4v">
 
@@ -95,6 +89,13 @@
           </div>
           <p class="drop-title">Drop video here or click to browse</p>
           <p class="drop-sub">MP4, MOV, WebM · or press <b>Ctrl+V</b> to paste directly</p>
+        </div>
+
+        <div class="loading-card" id="loading-card" hidden aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="loading-title" id="loading-title">Fetching video...</p>
+          <p class="loading-sub" id="loading-sub">Please wait, loading your video stream</p>
+          <div class="loading-bar" id="loading-bar" hidden><i></i></div>
         </div>
 
         <div class="loaded-card" id="loaded-card" hidden>
@@ -182,47 +183,9 @@
         </div>
 
         <div class="box-foot">
-          <span class="count" id="count">Output: WebP + GIF · 480p · 15 FPS</span>
+          <span class="count" id="count">Auto-optimized · Original aspect ratio</span>
           <button class="go" id="go" type="submit" disabled>Convert</button>
         </div>
-      </div>
-
-      <div class="pro" id="pro" hidden>
-        <div class="row">
-          <span class="row-label">Resolution</span>
-          <div class="seg small" id="seg-size" role="radiogroup" aria-label="Resolution">
-            <button type="button" role="radio" data-v="360" aria-checked="false">360p</button>
-            <button type="button" role="radio" data-v="480" aria-checked="true">480p</button>
-            <button type="button" role="radio" data-v="720" aria-checked="false">720p</button>
-            <button type="button" role="radio" data-v="orig" aria-checked="false">Full</button>
-            <i class="thumb" style="--w: calc((100% - 4px) / 4); --x: 100%;"></i>
-          </div>
-        </div>
-
-        <div class="row">
-          <span class="row-label">Frame Rate (FPS)</span>
-          <div class="seg small" id="seg-fps" role="radiogroup" aria-label="Frame Rate">
-            <button type="button" role="radio" data-v="10" aria-checked="false">10</button>
-            <button type="button" role="radio" data-v="15" aria-checked="true">15</button>
-            <button type="button" role="radio" data-v="24" aria-checked="false">24</button>
-            <i class="thumb" style="--w: calc((100% - 4px) / 3); --x: 100%;"></i>
-          </div>
-        </div>
-
-        <div class="row">
-          <span class="row-label">Aspect Ratio</span>
-          <div class="shapes" id="aspect" role="radiogroup" aria-label="Aspect Ratio">
-            <button type="button" role="radio" data-v="orig" aria-checked="true" aria-label="Original"><i class="sorig"></i><b>Full</b></button>
-            <button type="button" role="radio" data-v="9:16" aria-checked="false" aria-label="Vertical 9:16"><i class="s916"></i><b>9:16</b></button>
-            <button type="button" role="radio" data-v="1:1" aria-checked="false" aria-label="Square 1:1"><i class="s11"></i><b>1:1</b></button>
-            <button type="button" role="radio" data-v="16:9" aria-checked="false" aria-label="Landscape 16:9"><i class="s169"></i><b>16:9</b></button>
-          </div>
-        </div>
-
-        <label class="row" for="ratio-lock">
-          <span class="row-label">Preserve Original Ratio<small>Keep full vertical or horizontal dimensions without cropping</small></span>
-          <input class="switch" type="checkbox" id="ratio-lock" checked>
-        </label>
       </div>
     </form>
   </main>

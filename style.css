@@ -436,6 +436,69 @@ main {
   color: var(--ink-2);
 }
 
+/* URL Loading Card inside .box */
+.loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 176px;
+  padding: 28px 20px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--fill) 55%, var(--surface));
+  border: 1px solid var(--line);
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2.5px solid var(--fill-2);
+  border-top-color: var(--ink);
+  animation: spin 0.75s linear infinite;
+  margin-bottom: 14px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.loading-sub {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.loading-bar {
+  width: min(240px, 82%);
+  height: 5px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--fill-2);
+  overflow: hidden;
+}
+
+.loading-bar i {
+  display: block;
+  height: 100%;
+  width: 12%;
+  border-radius: 999px;
+  background: var(--ink);
+  transition: width 0.18s ease-out;
+}
+
 /* URL Input Strip inside .box */
 .url-row {
   display: flex;

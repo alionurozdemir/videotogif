@@ -14,8 +14,15 @@ const TEXT = isEn
       encodingGIF: 'Encoding GIF...',
       smaller: 'smaller than GIF',
       frames: 'frames',
-      summaryPrefix: 'Output:',
-      unavailable: 'N/A'
+      unavailable: 'N/A',
+      autoIdle: 'Auto-optimized · Original aspect ratio',
+      autoClip: 'Auto-optimized · WebP + GIF',
+      fetchingDefault: 'Fetching video...',
+      fetchingFrom: (p) => `Fetching ${p} video...`,
+      fetchingSub: 'Please wait, resolving video link',
+      downloading: 'Downloading video...',
+      preparingPreview: 'Preparing preview...',
+      preparingSub: 'Loading video frames into trimmer'
     }
   : {
       extracting: 'Kareler ayıklanıyor...',
@@ -23,17 +30,19 @@ const TEXT = isEn
       encodingGIF: 'GIF hazırlanıyor...',
       smaller: 'GIF’ten daha küçük',
       frames: 'kare',
-      summaryPrefix: 'Çıktı:',
-      unavailable: 'Yok'
+      unavailable: 'Yok',
+      autoIdle: 'Otomatik optimize · Orijinal dikey & yatay oran',
+      autoClip: 'Otomatik optimize · WebP + GIF',
+      fetchingDefault: 'Video getiriliyor...',
+      fetchingFrom: (p) => `${p} videosu getiriliyor...`,
+      fetchingSub: 'Lütfen bekleyin, video bağlantısı çözümleniyor',
+      downloading: 'Video indiriliyor...',
+      preparingPreview: 'Önizleme hazırlanıyor...',
+      preparingSub: 'Video ve film şeridi kareleri yükleniyor'
     };
 
-// State
+// State (zero manual bloat — optimal auto-profile always preserves original orientation)
 const state = {
-  mode: 'simple',
-  size: '480',
-  fps: 15,
-  aspect: 'orig',
-  ratioLock: true,
   file: null,
   videoUrl: null,
   fileName: 'video',
@@ -52,10 +61,13 @@ const state = {
 };
 
 // DOM Elements
-const modeSeg = document.getElementById('mode');
-const proPanel = document.getElementById('pro');
 const boxEl = document.getElementById('box');
 const dropzoneEl = document.getElementById('dropzone');
+const loadingCard = document.getElementById('loading-card');
+const loadingTitle = document.getElementById('loading-title');
+const loadingSub = document.getElementById('loading-sub');
+const loadingBar = document.getElementById('loading-bar');
+const loadingBarFill = document.querySelector('#loading-bar i');
 const fileInput = document.getElementById('file-input');
 const urlInput = document.getElementById('url-input');
 const urlBtn = document.getElementById('url-btn');
@@ -69,7 +81,6 @@ const iconPlay = document.getElementById('icon-play');
 const loadedName = document.getElementById('loaded-name');
 const badgeRes = document.getElementById('badge-res');
 const badgeSize = document.getElementById('badge-size');
-const badgeRatio = document.getElementById('badge-ratio');
 const removeBtn = document.getElementById('remove-btn');
 const countEl = document.getElementById('count');
 const goBtn = document.getElementById('go');
@@ -108,6 +119,47 @@ const sizeGifEl = document.getElementById('size-gif');
 const againBtn = document.getElementById('again');
 const metaEl = document.getElementById('meta');
 
+// Smart auto-optimization profile: crisp quality without bloating MB
+function getAutoProfile(clipDur) {
+  if (clipDur <= 6) {
+    return { size: 420, fps: 12, quality: 0.78 };
+  }
+  if (clipDur <= 12) {
+    return { size: 360, fps: 10, quality: 0.75 };
+  }
+  return { size: 320, fps: 8, quality: 0.72 };
+}
+
+function detectPlatformLabel(rawUrl) {
+  const u = (rawUrl || '').toLowerCase();
+  if (u.includes('facebook.com') || u.includes('fb.watch')) return 'Facebook';
+  if (u.includes('pinterest.') || u.includes('pin.it')) return 'Pinterest';
+  if (u.includes('youtube.com') || u.includes('youtu.be')) return 'YouTube';
+  if (u.includes('instagram.com')) return 'Instagram';
+  return '';
+}
+
+function showLoadingCard(title, sub, pct = null) {
+  if (dropzoneEl) dropzoneEl.hidden = true;
+  if (loadedCard) loadedCard.hidden = true;
+  if (stageEl) stageEl.hidden = true;
+  if (loadingCard) loadingCard.hidden = false;
+  if (loadingTitle && title) loadingTitle.textContent = title;
+  if (loadingSub && sub) loadingSub.textContent = sub;
+  if (loadingBar && loadingBarFill) {
+    if (pct === null) {
+      loadingBar.hidden = true;
+    } else {
+      loadingBar.hidden = false;
+      loadingBarFill.style.width = `${Math.max(8, Math.min(100, Math.round(pct)))}%`;
+    }
+  }
+}
+
+function hideLoadingCard() {
+  if (loadingCard) loadingCard.hidden = true;
+}
+
 function formatBytes(bytes) {
   if (!bytes || bytes <= 0) return '0 KB';
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
@@ -126,20 +178,13 @@ function fmtClock(sec) {
   return `${String(mins).padStart(2, '0')}:${rem}`;
 }
 
-function updateSegThumb(segEl, activeIndex, totalCount) {
-  const thumb = segEl.querySelector('.thumb');
-  if (!thumb) return;
-  thumb.style.setProperty('--w', `calc((100% - 4px) / ${totalCount})`);
-  thumb.style.setProperty('--x', `${activeIndex * 100}%`);
-}
-
 function syncUI() {
-  const resLabel = state.size === 'orig' ? (isEn ? 'Original' : 'Orijinal') : `${state.size}p`;
-  const clipDur = Math.max(0.3, state.trimEnd - state.trimStart).toFixed(1);
-  if (countEl) {
-    countEl.textContent = state.videoUrl
-      ? `${TEXT.summaryPrefix} WebP + GIF · ${resLabel} · ${state.fps} FPS · ${clipDur}${UNIT}`
-      : `${TEXT.summaryPrefix} WebP + GIF · ${resLabel} · ${state.fps} FPS`;
+  if (!countEl) return;
+  if (state.videoUrl) {
+    const clipDur = Math.max(0.3, state.trimEnd - state.trimStart).toFixed(1);
+    countEl.textContent = `${TEXT.autoClip} · ${clipDur}${UNIT}`;
+  } else {
+    countEl.textContent = TEXT.autoIdle;
   }
 }
 
@@ -441,72 +486,6 @@ function initFilmstripInteractions() {
   if (playToggleBtn) playToggleBtn.addEventListener('click', togglePlay);
 }
 
-// Setup Segmented Controls
-function initSegmentedControls() {
-  if (modeSeg) {
-    const btns = Array.from(modeSeg.querySelectorAll('button'));
-    btns.forEach((btn, idx) => {
-      btn.addEventListener('click', () => {
-        btns.forEach((b) => b.setAttribute('aria-selected', 'false'));
-        btn.setAttribute('aria-selected', 'true');
-        updateSegThumb(modeSeg, idx, btns.length);
-        state.mode = btn.dataset.v;
-        proPanel.hidden = state.mode !== 'pro';
-      });
-    });
-  }
-
-  const setupRadioSeg = (id, key, transform = (v) => v) => {
-    const seg = document.getElementById(id);
-    if (!seg) return;
-    const btns = Array.from(seg.querySelectorAll('button'));
-    btns.forEach((btn, idx) => {
-      btn.addEventListener('click', () => {
-        btns.forEach((b) => b.setAttribute('aria-checked', 'false'));
-        btn.setAttribute('aria-checked', 'true');
-        updateSegThumb(seg, idx, btns.length);
-        state[key] = transform(btn.dataset.v);
-        syncUI();
-      });
-    });
-  };
-
-  setupRadioSeg('seg-size', 'size');
-  setupRadioSeg('seg-fps', 'fps', Number);
-
-  const aspectGroup = document.getElementById('aspect');
-  if (aspectGroup) {
-    const btns = Array.from(aspectGroup.querySelectorAll('button'));
-    btns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        btns.forEach((b) => b.setAttribute('aria-checked', 'false'));
-        btn.setAttribute('aria-checked', 'true');
-        state.aspect = btn.dataset.v;
-        if (state.aspect !== 'orig') {
-          state.ratioLock = false;
-          const ratioSwitch = document.getElementById('ratio-lock');
-          if (ratioSwitch) ratioSwitch.checked = false;
-          if (badgeRatio) badgeRatio.hidden = true;
-        }
-        syncUI();
-      });
-    });
-  }
-
-  const ratioSwitch = document.getElementById('ratio-lock');
-  if (ratioSwitch) {
-    ratioSwitch.addEventListener('change', () => {
-      state.ratioLock = ratioSwitch.checked;
-      if (state.ratioLock) {
-        state.aspect = 'orig';
-        const aspectBtns = document.querySelectorAll('#aspect button');
-        aspectBtns.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.v === 'orig')));
-      }
-      if (badgeRatio) badgeRatio.hidden = !state.ratioLock;
-    });
-  }
-}
-
 // Load video file into preview & filmstrip
 function loadVideoSource(srcUrl, name, byteSize = 0) {
   hideNotice();
@@ -539,8 +518,8 @@ function loadVideoSource(srcUrl, name, byteSize = 0) {
     loadedName.textContent = name;
     badgeRes.textContent = `${state.videoWidth}×${state.videoHeight} · ${orientText}`;
     badgeSize.textContent = byteSize > 0 ? formatBytes(byteSize) : `${dur.toFixed(1)}s`;
-    if (badgeRatio) badgeRatio.hidden = !state.ratioLock;
 
+    hideLoadingCard();
     dropzoneEl.hidden = true;
     loadedCard.hidden = false;
     goBtn.disabled = false;
@@ -554,6 +533,8 @@ function loadVideoSource(srcUrl, name, byteSize = 0) {
   };
 
   previewVideo.onerror = () => {
+    hideLoadingCard();
+    dropzoneEl.hidden = false;
     showNotice(
       isEn
         ? 'Could not decode this video stream directly. Please download the MP4 file and drop it into the box.'
@@ -573,6 +554,7 @@ function handleFileSelect(file) {
     return;
   }
   state.file = file;
+  showLoadingCard(TEXT.preparingPreview, TEXT.preparingSub, null);
   const blobUrl = URL.createObjectURL(file);
   loadVideoSource(blobUrl, file.name, file.size);
 }
@@ -583,8 +565,16 @@ async function handleUrlExtract(rawUrl) {
 
   hideNotice();
   urlBtn.disabled = true;
+  goBtn.disabled = true;
   const origText = urlBtn.textContent;
   urlBtn.textContent = '...';
+
+  const platform = detectPlatformLabel(url);
+  showLoadingCard(
+    platform ? TEXT.fetchingFrom(platform) : TEXT.fetchingDefault,
+    TEXT.fetchingSub,
+    18
+  );
 
   try {
     const res = await fetch(`/api/extract?url=${encodeURIComponent(url)}`);
@@ -594,13 +584,51 @@ async function handleUrlExtract(rawUrl) {
       throw new Error(data.error || 'Bağlantıdan video çekilemedi.');
     }
 
+    showLoadingCard(TEXT.downloading, TEXT.fetchingSub, 35);
     const vidRes = await fetch(data.proxyUrl);
     if (!vidRes.ok) throw new Error('Video akışı indirilemedi.');
-    const blob = await vidRes.blob();
+
+    const totalBytes = Number(vidRes.headers.get('content-length')) || 0;
+    let blob;
+
+    if (vidRes.body && typeof vidRes.body.getReader === 'function') {
+      const reader = vidRes.body.getReader();
+      const chunks = [];
+      let received = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.byteLength;
+        if (totalBytes > 0) {
+          const pct = 35 + (received / totalBytes) * 58;
+          showLoadingCard(
+            TEXT.downloading,
+            `${formatBytes(received)} / ${formatBytes(totalBytes)}`,
+            pct
+          );
+        } else {
+          showLoadingCard(TEXT.downloading, `${formatBytes(received)}`, 68);
+        }
+      }
+      blob = new Blob(chunks, { type: vidRes.headers.get('content-type') || 'video/mp4' });
+    } else {
+      blob = await vidRes.blob();
+    }
+
+    showLoadingCard(TEXT.preparingPreview, TEXT.preparingSub, 96);
     const blobUrl = URL.createObjectURL(blob);
     const name = `${data.source || 'video'}-${Date.now().toString().slice(-4)}.mp4`;
     loadVideoSource(blobUrl, name, blob.size);
   } catch (err) {
+    hideLoadingCard();
+    if (!state.videoUrl) {
+      dropzoneEl.hidden = false;
+    } else {
+      loadedCard.hidden = false;
+      goBtn.disabled = false;
+    }
     showNotice(err.message, true);
   } finally {
     urlBtn.disabled = false;
@@ -630,36 +658,42 @@ async function runConversion() {
 
   try {
     previewVideo.pause();
-    const fps = state.fps;
     const sTime = Math.max(0, state.trimStart);
     const eTime = Math.min(state.duration || 6, Math.max(sTime + 0.3, state.trimEnd));
+    const clipDur = Math.max(0.3, eTime - sTime);
+    const profile = getAutoProfile(clipDur);
 
-    // 1) Kareleri tek seferde ayıkla (%0 -> %45)
+    // 1) Kareleri orijinal en-boy oranında tek seferde ayıkla (%0 -> %45)
     updateProgress(0.03, TEXT.extracting);
     const { frames, width, height } = await extractVideoFrames({
       videoEl: previewVideo,
       startTime: sTime,
       endTime: eTime,
-      fps,
-      targetSize: state.size,
-      aspectMode: state.ratioLock ? 'orig' : state.aspect,
+      fps: profile.fps,
+      targetSize: profile.size,
+      aspectMode: 'orig',
       onProgress: (p) => updateProgress(p * 0.45, TEXT.extracting)
     });
 
-    // 2) Hareketli WebP üret (%45 -> %70)
+    // 2) Optimize Hareketli WebP üret (%45 -> %70)
     let webpBlob = null;
     try {
       updateProgress(0.46, TEXT.encodingWebP);
-      webpBlob = await encodeAnimatedWebP(frames, width, height, fps, (p) =>
-        updateProgress(0.45 + p * 0.25, TEXT.encodingWebP)
+      webpBlob = await encodeAnimatedWebP(
+        frames,
+        width,
+        height,
+        profile.fps,
+        (p) => updateProgress(0.45 + p * 0.25, TEXT.encodingWebP),
+        profile.quality
       );
     } catch {
       webpBlob = null;
     }
 
-    // 3) GIF89a üret (%70 -> %100)
+    // 3) Optimize GIF89a üret (%70 -> %100)
     updateProgress(0.71, TEXT.encodingGIF);
-    const gifBlob = await encodeGIF89a(frames, width, height, fps, (p) =>
+    const gifBlob = await encodeGIF89a(frames, width, height, profile.fps, (p) =>
       updateProgress(0.70 + p * 0.30, TEXT.encodingGIF)
     );
 
@@ -671,7 +705,6 @@ async function runConversion() {
     state.gifBlob = gifBlob;
     state.gifUrl = URL.createObjectURL(gifBlob);
 
-    // WebP İndirme Butonu ve Gerçek Boyutu
     if (webpBlob && state.webpUrl) {
       downloadWebpBtn.href = state.webpUrl;
       downloadWebpBtn.download = `${state.fileName}.webp`;
@@ -683,13 +716,11 @@ async function runConversion() {
       sizeWebpEl.textContent = TEXT.unavailable;
     }
 
-    // GIF İndirme Butonu ve Gerçek Boyutu
     downloadGifBtn.href = state.gifUrl;
     downloadGifBtn.download = `${state.fileName}.gif`;
     downloadGifBtn.classList.remove('disabled');
     sizeGifEl.textContent = formatBytes(gifBlob.size);
 
-    // Önizleme (WebP destekliyse cam gibi WebP, değilse GIF)
     const previewUrl = state.webpUrl || state.gifUrl;
     resultImg.onload = () => {
       frameEl.classList.remove('busy');
@@ -786,6 +817,7 @@ function initEvents() {
     previewVideo.removeAttribute('src');
     state.file = null;
     state.videoUrl = null;
+    hideLoadingCard();
     loadedCard.hidden = true;
     dropzoneEl.hidden = false;
     goBtn.disabled = true;
@@ -814,7 +846,6 @@ function initEvents() {
   }
 }
 
-initSegmentedControls();
 initFilmstripInteractions();
 initEvents();
 syncUI();

@@ -4,7 +4,7 @@
  */
 
 // --- 1. HAREKETLİ WEBP (RIFF VP8X + ANIM + ANMF) MUXER MOTORU ---
-export async function encodeAnimatedWebP(frames, width, height, fps, onProgress) {
+export async function encodeAnimatedWebP(frames, width, height, fps, onProgress, quality = 0.78) {
   // WebP ANMF spesifikasyonuna göre çerçeve boyutları çift sayı olmalıdır
   const evenW = width & ~1;
   const evenH = height & ~1;
@@ -15,7 +15,7 @@ export async function encodeAnimatedWebP(frames, width, height, fps, onProgress)
   for (let i = 0; i < frames.length; i++) {
     const frameCanvas = frames[i];
     const blob = await new Promise((resolve) =>
-      frameCanvas.toBlob((b) => resolve(b), 'image/webp', 0.84)
+      frameCanvas.toBlob((b) => resolve(b), 'image/webp', quality)
     );
 
     if (!blob || blob.type !== 'image/webp') {

@@ -119,12 +119,6 @@
 
     <!-- Ana Çalışma Kartı (.composer) -->
     <form class="composer" id="form" autocomplete="off">
-      <div class="seg" id="mode" role="tablist" aria-label="Ayarlar modu">
-        <button type="button" role="tab" data-v="simple" aria-selected="true">Basit</button>
-        <button type="button" role="tab" data-v="pro" aria-selected="false">Pro</button>
-        <i class="thumb" style="--w: calc((100% - 4px) / 2); --x: 0%;"></i>
-      </div>
-
       <div class="box" id="box">
         <input class="sr" type="file" id="file-input" accept="video/mp4,video/webm,video/quicktime,video/*,.mp4,.webm,.mov,.mkv,.m4v">
 
@@ -137,6 +131,14 @@
           </div>
           <p class="drop-title">Videoyu buraya bırak ya da seç</p>
           <p class="drop-sub">MP4, MOV, WebM · ya da <b>Ctrl+V</b> ile doğrudan yapıştır</p>
+        </div>
+
+        <!-- Video Getiriliyor / Yükleniyor Durumu -->
+        <div class="loading-card" id="loading-card" hidden aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="loading-title" id="loading-title">Video getiriliyor...</p>
+          <p class="loading-sub" id="loading-sub">Lütfen bekleyin, video bağlantısı hazırlanıyor</p>
+          <div class="loading-bar" id="loading-bar" hidden><i></i></div>
         </div>
 
         <!-- Yüklenmiş Video & iPhone Film Şeridi Kesici Stüdyosu -->
@@ -228,48 +230,9 @@
         </div>
 
         <div class="box-foot">
-          <span class="count" id="count">Çıktı: WebP + GIF · 480p · 15 FPS</span>
+          <span class="count" id="count">Otomatik optimize · Orijinal dikey &amp; yatay oran</span>
           <button class="go" id="go" type="submit" disabled>Dönüştür</button>
         </div>
-      </div>
-
-      <!-- Pro Ayarlar Paneli (.pro) -->
-      <div class="pro" id="pro" hidden>
-        <div class="row">
-          <span class="row-label">Çözünürlük</span>
-          <div class="seg small" id="seg-size" role="radiogroup" aria-label="Çözünürlük">
-            <button type="button" role="radio" data-v="360" aria-checked="false">360p</button>
-            <button type="button" role="radio" data-v="480" aria-checked="true">480p</button>
-            <button type="button" role="radio" data-v="720" aria-checked="false">720p</button>
-            <button type="button" role="radio" data-v="orig" aria-checked="false">Tam</button>
-            <i class="thumb" style="--w: calc((100% - 4px) / 4); --x: 100%;"></i>
-          </div>
-        </div>
-
-        <div class="row">
-          <span class="row-label">Akıcılık (FPS)</span>
-          <div class="seg small" id="seg-fps" role="radiogroup" aria-label="Kare hızı">
-            <button type="button" role="radio" data-v="10" aria-checked="false">10</button>
-            <button type="button" role="radio" data-v="15" aria-checked="true">15</button>
-            <button type="button" role="radio" data-v="24" aria-checked="false">24</button>
-            <i class="thumb" style="--w: calc((100% - 4px) / 3); --x: 100%;"></i>
-          </div>
-        </div>
-
-        <div class="row">
-          <span class="row-label">Biçim</span>
-          <div class="shapes" id="aspect" role="radiogroup" aria-label="En boy oranı">
-            <button type="button" role="radio" data-v="orig" aria-checked="true" aria-label="Orijinal Kesmeden"><i class="sorig"></i><b>Tam</b></button>
-            <button type="button" role="radio" data-v="9:16" aria-checked="false" aria-label="Dikey 9:16"><i class="s916"></i><b>9:16</b></button>
-            <button type="button" role="radio" data-v="1:1" aria-checked="false" aria-label="Kare 1:1"><i class="s11"></i><b>1:1</b></button>
-            <button type="button" role="radio" data-v="16:9" aria-checked="false" aria-label="Yatay 16:9"><i class="s169"></i><b>16:9</b></button>
-          </div>
-        </div>
-
-        <label class="row" for="ratio-lock">
-          <span class="row-label">Orijinal En-Boy Oranını Koru<small>Dikey ve yatay videoları kırpmadan tam boyda üretir</small></span>
-          <input class="switch" type="checkbox" id="ratio-lock" checked>
-        </label>
       </div>
     </form>
 
